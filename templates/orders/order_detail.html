@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+
+{% block title %}Заказ №{{ order.pk }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'orders:order_list' %}">Заказы</a></li>
+        <li class="breadcrumb-item active">Заказ №{{ order.pk }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Заказ №{{ order.pk }}</h4>
+                <span class="badge
+                    {% if order.status == 'completed' %}bg-success
+                    {% elif order.status == 'canceled' %}bg-danger
+                    {% elif order.status == 'paid' %}bg-info text-dark
+                    {% elif order.status == 'shipped' %}bg-warning text-dark
+                    {% else %}bg-primary{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Товар</th>
+                                <th class="text-end">Цена</th>
+                                <th class="text-center">Кол-во</th>
+                                <th class="text-end">Стоимость</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'catalog:product_detail' item.product.pk %}">
+                                            {{ item.product.name }}
+                                        </a>
+                                    </td>
+                                    <td class="text-end">{{ item.price|currency }}</td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-end">{{ item.subtotal|currency }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4" class="text-center py-3">В заказе нет позиций.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="text-end">Итого:</th>
+                                <th class="text-end fs-5">{{ order.total_amount|currency }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold">Покупатель</div>
+            <div class="card-body">
+                <p class="mb-1"><strong>{{ order.customer.full_name }}</strong></p>
+                <p class="mb-1"><i class="bi bi-envelope"></i> {{ order.customer.email }}</p>
+                <p class="mb-1"><i class="bi bi-telephone"></i> {{ order.customer.phone }}</p>
+                <p class="mb-0 text-muted"><i class="bi bi-geo-alt"></i> {{ order.customer.address }}</p>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="mb-1 text-muted small">Дата оформления</p>
+                <p class="fw-bold">{{ order.created_at|date:"d.m.Y H:i" }}</p>
+                <a href="{% url 'orders:order_list' %}" class="btn btn-outline-secondary w-100 mb-2">К списку заказов</a>
+                <a href="{% url 'orders:order_create' %}" class="btn btn-success w-100">Оформить ещё один</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

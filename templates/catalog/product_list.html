@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+
+{% block title %}Каталог товаров{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Каталог товаров</h2>
+    <a href="{% url 'catalog:product_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Добавить товар
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-3">
+        {% show_category_sidebar %}
+        {% show_popular_products 4 %}
+    </div>
+
+    <div class="col-lg-9">
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small">{{ filter_form.q.label }}</label>
+                        {{ filter_form.q }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">{{ filter_form.category.label }}</label>
+                        {{ filter_form.category }}
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">{{ filter_form.min_price.label }}</label>
+                        {{ filter_form.min_price }}
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">{{ filter_form.max_price.label }}</label>
+                        {{ filter_form.max_price }}
+                    </div>
+                    <div class="col-md-1 d-grid">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i></button>
+                    </div>
+                    <div class="col-12 mt-2 d-flex justify-content-between">
+                        <div class="form-check">
+                            {{ filter_form.in_stock }}
+                            <label class="form-check-label small" for="{{ filter_form.in_stock.id_for_label }}">
+                                {{ filter_form.in_stock.label }}
+                            </label>
+                        </div>
+                        <a href="{% url 'catalog:product_list' %}" class="small text-decoration-none">Сбросить фильтры</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row">
+            {% for product in products %}
+                <div class="col-12 col-md-6 col-xl-4 mb-4">
+                    <div class="card h-100 card-product">
+                        <img src="{{ product.photo }}" class="card-img-top" alt="{{ product.name }}" style="height: 180px; object-fit: cover;">
+                        <div class="card-body">
+                            <span class="badge bg-info text-dark mb-1">{{ product.category.name }}</span>
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="small text-muted mb-2">{{ product.stock|stock_badge }}</p>
+                            <p class="fs-5 fw-bold text-primary mb-0">{{ product.price|currency }}</p>
+                        </div>
+                        <div class="card-footer bg-white d-flex justify-content-between">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#quickModal{{ product.pk }}">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <a href="{% url 'catalog:product_detail' product.pk %}" class="btn btn-primary btn-sm">Карточка</a>
+                            {% if product.stock > 0 %}
+                                <a href="{% url 'orders:order_create' %}?product={{ product.pk }}" class="btn btn-success btn-sm">Заказать</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Модальное окно быстрого просмотра -->
+                <div class="modal fade" id="quickModal{{ product.pk }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">{{ product.name }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p><strong>Категория:</strong> {{ product.category.name }}</p>
+                                <p><strong>Цена:</strong> {{ product.price|currency }}</p>
+                                <p><strong>Наличие:</strong> {{ product.stock|stock_badge }}</p>
+                                <p>{{ product.description }}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <a href="{% url 'catalog:product_detail' product.pk %}" class="btn btn-primary">Открыть страницу товара</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-warning">По вашему запросу ничего не найдено.</div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">Назад</a>
+                    </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">Вперёд</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

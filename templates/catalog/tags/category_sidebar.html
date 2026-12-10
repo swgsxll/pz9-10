@@ -1,0 +1,16 @@
+<div class="card mb-4">
+    <div class="card-header fw-bold">Категории товаров</div>
+    <div class="list-group list-group-flush">
+        <a href="{% url 'catalog:product_list' %}"
+           class="list-group-item list-group-item-action {% if not selected_category %}active{% endif %}">
+            Все категории
+        </a>
+        {% for cat in categories %}
+            <a href="?category={{ cat.pk }}"
+               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if selected_category == cat.pk|stringformat:'s' %}active{% endif %}">
+                {{ cat.name }}
+                <span class="badge bg-secondary rounded-pill">{{ cat.cnt }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</div>

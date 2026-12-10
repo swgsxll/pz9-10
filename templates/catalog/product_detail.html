@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+
+{% block title %}{{ product.name }} — Карточка товара{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'catalog:product_list' %}">Каталог</a></li>
+        <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <div class="row g-0">
+        <div class="col-md-5">
+            <img src="{{ product.photo }}" class="img-fluid rounded-start h-100" alt="{{ product.name }}" style="object-fit: cover;">
+        </div>
+        <div class="col-md-7">
+            <div class="card-body">
+                <span class="badge bg-primary mb-2">{{ product.category.name }}</span>
+                <h2 class="card-title">{{ product.name }}</h2>
+                <h3 class="text-success my-3">{{ product.price|currency }}</h3>
+                <p><strong>Статус склада:</strong> {{ product.stock|stock_badge }}</p>
+                <p class="card-text">{{ product.description|default:"Описание отсутствует." }}</p>
+                <hr>
+                <div class="d-flex gap-2">
+                    {% if product.stock > 0 %}
+                        <a href="{% url 'orders:order_create' %}?product={{ product.pk }}" class="btn btn-success">
+                            <i class="bi bi-cart-check"></i> Оформить заказ
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'catalog:product_update' product.pk %}" class="btn btn-outline-primary">Редактировать</a>
+                    <a href="{% url 'catalog:product_delete' product.pk %}" class="btn btn-outline-danger">Удалить</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

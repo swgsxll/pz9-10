@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+
+{% block title %}Главная — ТехноМаркет{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-primary text-white rounded-3 shadow">
+    <div class="container-fluid py-2">
+        <h1 class="display-5 fw-bold">Добро пожаловать в «ТехноМаркет»!</h1>
+        <p class="col-md-8 fs-5">
+            Современный интернет-магазин электроники и аксессуаров. В нашем каталоге сейчас
+            <strong>{% total_products %}</strong> товаров со средней ценой <strong>{% average_product_price %} ₽</strong>.
+        </p>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn-warning btn-lg fw-semibold">
+            <i class="bi bi-search"></i> Перейти в каталог
+        </a>
+        <a href="{% url 'orders:order_create' %}" class="btn btn-outline-light btn-lg ms-2">
+            Оформить заказ
+        </a>
+    </div>
+</div>
+
+<h3 class="mb-3">Популярные предложения</h3>
+<div class="row">
+    {% for product in featured_products %}
+        <div class="col-12 col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 card-product">
+                <img src="{{ product.photo }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <span class="badge bg-secondary mb-2">{{ product.category.name }}</span>
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text text-muted small">{{ product.description|truncatewords:14 }}</p>
+                    <p class="fs-5 fw-bold text-primary mb-0">{{ product.price|currency }}</p>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between">
+                    <a href="{% url 'catalog:product_detail' product.pk %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    <a href="{% url 'orders:order_create' %}?product={{ product.pk }}" class="btn btn-success btn-sm">Купить</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="alert alert-info">Товары пока не добавлены.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

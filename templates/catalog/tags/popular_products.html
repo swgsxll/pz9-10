@@ -1,0 +1,15 @@
+<div class="card mb-4">
+    <div class="card-header bg-warning fw-bold">
+        <i class="bi bi-fire"></i> Хиты продаж
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for item in products %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a href="{% url 'catalog:product_detail' item.pk %}" class="text-decoration-none">{{ item.name }}</a>
+                <span class="badge bg-primary rounded-pill">{{ item.orders_cnt }} зак.</span>
+            </li>
+        {% empty %}
+            <li class="list-group-item text-muted">Нет данных</li>
+        {% endfor %}
+    </ul>
+</div>
